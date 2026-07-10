@@ -3,6 +3,6 @@ Options -Indexes
 
 # Bloqueia acesso ao repositório git e arquivos sensíveis
 RedirectMatch 404 /\.git
-<FilesMatch "^(credenciais.*|.*\.(json|log|md|lock))$">
+<FilesMatch "^(credenciais.*|.*\.(json|log|md|lock|db|sqlite))$">
     Require all denied
 </FilesMatch>
