@@ -1,0 +1,2 @@
+# Dados internos (usuários, links, credenciais) — nunca acessível via web
+Require all denied

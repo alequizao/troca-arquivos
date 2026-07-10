@@ -1,0 +1,7 @@
+# dados de runtime — nunca versionar
+uploads/*
+!uploads/.htaccess
+data/*
+!data/.htaccess
+logs/*
+!logs/.htaccess

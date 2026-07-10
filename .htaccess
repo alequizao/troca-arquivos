@@ -1,0 +1,8 @@
+# ALEQUIZAO-DRIVE v2 — proteções
+Options -Indexes
+
+# Bloqueia acesso ao repositório git e arquivos sensíveis
+RedirectMatch 404 /\.git
+<FilesMatch "^(credenciais.*|.*\.(json|log|md|lock))$">
+    Require all denied
+</FilesMatch>

@@ -1,0 +1,3 @@
+# Nenhum acesso direto: arquivos são servidos por download.php (autenticado)
+# e share.php (links com expiração). Também impede execução de PHP aqui.
+Require all denied
