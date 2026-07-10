@@ -1,6 +1,6 @@
 # ALEQUIZAO-DRIVE — Gerenciador de Arquivos
 
-**Versão do sistema:** 2.1.0 (constante `APP_VERSION` em `config.php`)
+**Versão do sistema:** 2.1.1 (constante `APP_VERSION` em `config.php`)
 **Instâncias em produção:** `alequizao.com/troca` e `alequizao.com/alex` (mesmo código, dados independentes)
 **Documentação atualizada em:** 10/07/2026
 
@@ -103,6 +103,9 @@ O app **linkbio** (`/alex/linkbio`) é um sistema separado e foi mantido intacto
 - **Logs**: `logs/app.log` em cada instância.
 
 ## 9. Histórico de Versões
+
+### 2.1.1 — 10/07/2026
+- Garantia de exibição dos arquivos antigos: JSON da listagem tolera nomes com encoding inválido (`JSON_INVALID_UTF8_SUBSTITUTE`). Validado com os 146 arquivos legados do `/troca` e 175 do `/alex`, incluindo nomes com acentos, espaços duplos e parênteses.
 
 ### 2.1.0 — 10/07/2026
 - **Novo visual estilo Google Drive / app**, seguindo o padrão Designi Alequizao: sidebar fixa (250px) com botão "+ Novo", topo com busca em pílula, grade de cards com miniaturas e menu de três pontos, alternância grade/lista, fonte Inter, Font Awesome 6, cores em variáveis CSS, dark mode, FAB no mobile e widget de uploads no canto (estilo Drive).

@@ -4,7 +4,7 @@
  */
 
 define('APP_NAME', 'ALEQUIZAO-DRIVE');
-define('APP_VERSION', '2.1.0');
+define('APP_VERSION', '2.1.1');
 
 date_default_timezone_set('America/Maceio');
 
@@ -70,7 +70,9 @@ function appLog($message) {
 function jsonResponse($data, $status = 200) {
     http_response_code($status);
     header('Content-Type: application/json; charset=utf-8');
-    echo json_encode($data, JSON_UNESCAPED_UNICODE);
+    // INVALID_UTF8_SUBSTITUTE: nome de arquivo antigo com encoding quebrado
+    // não pode derrubar a listagem inteira
+    echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
     exit;
 }
 
