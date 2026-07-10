@@ -1,123 +1,118 @@
-# Alequizão Drive — Gerenciador de Arquivos
+# ALEQUIZAO-DRIVE — Gerenciador de Arquivos
 
-**Versão do sistema:** 1.0.0 (definida em `novo/config.php` via constante `APP_VERSION`)
-**Versão em produção:** `index.php` (raiz), última atualização em 31/10/2025
-**Documentação gerada em:** 10/07/2026
+**Versão do sistema:** 2.0.0 (constante `APP_VERSION` em `config.php`)
+**Instâncias em produção:** `alequizao.com/troca` e `alequizao.com/alex` (mesmo código, dados independentes)
+**Documentação atualizada em:** 10/07/2026
 
 ---
 
 ## 1. Visão Geral
 
-O **Alequizão Drive** é um gerenciador de arquivos web ("mini-drive") escrito em **PHP**, hospedado em `alequizao.com/troca/`. Ele permite enviar, listar, buscar, visualizar, renomear, baixar e excluir arquivos diretamente pelo navegador, sem banco de dados — todo o armazenamento é feito no sistema de arquivos, no diretório `uploads/`.
+O **ALEQUIZAO-DRIVE** é um gerenciador de arquivos web ("mini-drive") em **PHP 7.4+**, com autenticação por usuário, subpastas, upload múltiplo, pré-visualização, links de compartilhamento com expiração e trilha de logs. Não usa banco de dados: arquivos ficam em `uploads/` e os metadados (usuários, links) em JSON dentro de `data/`.
 
-O sistema é uma aplicação de **arquivo único** (`index.php`): o mesmo script atende tanto a interface HTML quanto as requisições AJAX (upload, listagem, exclusão e renomeação).
+A v2.0.0 é uma **reescrita completa** da v1: o antigo `index.php` monolítico e sem login foi substituído por uma arquitetura separada em API JSON + interface, com correção das vulnerabilidades da versão anterior (RCE via upload de PHP, XSS armazenado, exclusão via GET sem CSRF, ausência de autenticação).
 
 ## 2. Stack Tecnológica
 
 | Camada | Tecnologia |
 |---|---|
-| Backend | PHP 8.3.6 (script único, sem framework) |
-| Frontend | HTML5 + JavaScript vanilla (sem build) |
-| Estilo | Tailwind CSS via CDN (`cdn.tailwindcss.com`), tema com paleta azul (`primary`) |
-| Extras | canvas-confetti 1.6.0 (animação de confete ao concluir upload) |
-| Armazenamento | Sistema de arquivos (`uploads/`) — **sem banco de dados** |
-| Fuso horário | `America/Maceio` (Maceió, Alagoas) |
-| Idioma | Português do Brasil (`lang="pt-BR"`) |
+| Backend | PHP 7.4 (FPM via Apache 2.4) — compatível com 8.x |
+| Frontend | JavaScript vanilla (`assets/app.js`), renderização via DOM API (sem `innerHTML` com dados do usuário) |
+| Estilo | Tailwind CSS via CDN, modo escuro persistido em `localStorage` |
+| Armazenamento | Sistema de arquivos (`uploads/`) + JSON (`data/`) |
+| Servidor | Apache 2.4.62 com `.htaccess` (AllowOverride All) |
+| Controle de versão | git (branch `main`) — `uploads/`, `data/` e `logs/` fora do versionamento |
+| Fuso horário | `America/Maceio` · Idioma: pt-BR |
 
-## 3. Funcionalidades
+## 3. Arquitetura de Arquivos
 
-### Upload
-- Área de **arrastar e soltar** (drag & drop) ou seleção via botão.
-- Limite de tamanho: **1 GB por arquivo** (`1073741824` bytes).
-- **Sem restrição de formato** na versão de produção — qualquer extensão é aceita.
-- Barra de progresso avançada com: percentual, **velocidade de upload** (KB/s), **tempo restante estimado** e animação de carregamento.
-- Confete (canvas-confetti) disparado ao concluir o envio com sucesso.
+```
+troca/  (idem em alex/)
+├── config.php        # Constantes: APP_VERSION, limites, whitelist de extensões, helpers
+├── auth.php          # Sessão, login (password_hash/bcrypt), permissões, CSRF
+├── api.php           # API JSON: todas as operações de dados
+├── download.php      # Serviço autenticado de arquivos (uploads/ é bloqueado no Apache)
+├── share.php         # Download público via token com expiração
+├── cleanup.php       # Limpeza por retenção (somente CLI/cron; dry-run por padrão)
+├── index.php         # Interface (shell): tela de login ou gerenciador
+├── assets/app.js     # Toda a lógica de frontend
+├── .htaccess         # -Indexes, bloqueio de .git/.json/.log/.md/.db
+├── uploads/          # Arquivos dos usuários (acesso HTTP negado; .htaccess próprio)
+├── data/             # usuarios.json, shares.json, credenciais.txt (acesso HTTP negado)
+└── logs/             # app.log — trilha de todas as operações (acesso HTTP negado)
+```
 
-### Listagem de arquivos
-- Carregada via AJAX (`index.php?action=list`), renderizada como cards.
-- **Miniaturas** para imagens; ícones SVG coloridos por tipo (PDF vermelho, Word azul, Excel verde, PowerPoint laranja, compactados amarelo, genérico cinza).
-- Exibe nome e tamanho formatado (bytes / KB / MB / GB).
-- **Filtros por categoria** (imagem, documento, compactado, outros) e **busca por nome** em tempo real.
+## 4. Funcionalidades
 
-### Pré-visualização (preview)
-Modal de visualização com suporte a:
-- **Imagens**: jpg, jpeg, png, gif, webp, bmp, svg, tiff — com controles de **zoom (+/−/reset)** e **rotação (esquerda/direita)**.
-- **Documentos**: pdf, doc, docx, xls, xlsx, ppt, pptx (via visualizador de PDF/embed).
-- **Texto/código**: txt, md, html, css, js, json, xml, csv, log, ini, conf, sql, php.
-- **Vídeo**: mp4, webm, ogg, mov, avi, wmv, flv, mkv, 3gp.
-- **Áudio**: mp3, wav, ogg, flac, aac, m4a, wma.
-- Fallback por **MIME type** (`mime_content_type`) para extensões não reconhecidas.
+- **Autenticação** por usuário e senha (hash bcrypt), com **permissões granulares**: `upload`, `delete`, `rename`, `download`, `visualizar`, `admin`. Rate limit de 10 tentativas de login por 10 minutos. Troca de senha pelo próprio usuário (🔑).
+- **Upload múltiplo** (até 20 arquivos por envio, 1 GB cada) com drag & drop, barra de progresso por arquivo (percentual, velocidade, tempo restante) e colisão de nomes resolvida com sufixo `(n)`.
+- **Whitelist de extensões** + blacklist reforçada (php, phtml, exe, sh, ...), inclusive em nomes com dupla extensão (`shell.jpg.php` é rejeitado).
+- **Subpastas**: navegação com breadcrumb, criação de pastas, exclusão (apenas vazias).
+- **Listagem** com miniaturas de imagens, busca em tempo real, filtros por categoria (imagens/docs/zip/mídia) e **ordenação** por nome, data ou tamanho.
+- **Pré-visualização**: imagens (zoom e rotação), PDF, vídeo/áudio (com suporte a seek via HTTP Range), texto.
+- **Compartilhamento**: link público por token (40 hex, `random_bytes`) com expiração de 1h/24h/7d/30d; revogável; links são removidos quando o arquivo é excluído e atualizados quando renomeado.
+- **Logs**: toda operação (login, upload, exclusão, renomeação, share) registrada em `logs/app.log` com data, IP e usuário.
+- **Limpeza automática** (opcional): `cleanup.php` remove arquivos mais antigos que N dias — roda em simulação por padrão, só apaga com `--apagar`.
 
-### Gerenciamento
-- **Download** direto do arquivo.
-- **Renomear** arquivo (com validação de existência do destino).
-- **Excluir** arquivo (com confirmação no frontend).
+## 5. API (api.php)
 
-### Interface
-- **Modo escuro** (dark mode) com toggle no cabeçalho, persistido em `localStorage`.
-- Layout responsivo (mobile-friendly, meta viewport, PWA-like com `apple-mobile-web-app-capable`).
-- Scrollbar customizada e seleção de texto desabilitada (`user-select: none`).
-- Cabeçalho em gradiente azul com link para `tevion.com.br/troca/`.
+Todas as respostas são JSON. Ações de escrita exigem `POST` + header `X-CSRF-Token`.
 
-## 4. API interna (endpoints do `index.php`)
+| Ação | Método | Autenticação | Descrição |
+|---|---|---|---|
+| `login` | POST | — | Autentica; retorna usuário + token CSRF |
+| `logout` | POST | sessão | Encerra a sessão |
+| `session` | GET | — | Estado da sessão e versão |
+| `list` | GET | `visualizar` | Lista arquivos/pastas de um caminho |
+| `upload` | POST+CSRF | `upload` | Upload múltiplo (`files[]`, `path`) |
+| `mkdir` | POST+CSRF | `upload` | Cria subpasta |
+| `rename` | POST+CSRF | `rename` | Renomeia arquivo/pasta |
+| `delete` | POST+CSRF | `delete` | Exclui arquivo/pasta vazia |
+| `share` | POST+CSRF | `download` | Gera link com expiração |
+| `unshare` | POST+CSRF | `download` | Revoga link |
+| `shares` | GET | `visualizar` | Lista links ativos |
+| `passwd` | POST+CSRF | sessão | Troca a própria senha |
 
-| Ação | Método/Parâmetros | Descrição |
+Arquivos: `download.php?f=<caminho>&mode=inline|attach` (autenticado) · `share.php?t=<token>` (público).
+
+## 6. Segurança
+
+- `uploads/`, `data/` e `logs/` retornam **403** para qualquer acesso HTTP direto (`.htaccess` com `Require all denied`); arquivos só saem por `download.php` (com verificação de permissão) ou `share.php` (token válido).
+- Upload de PHP/executáveis **impossível** por dupla barreira: whitelist/blacklist na aplicação + negação total do diretório no Apache.
+- Anti **path traversal**: `safePath()` valida cada componente do caminho e confina ao `uploads/` via `realpath`.
+- Anti **XSS**: API retorna JSON e o frontend renderiza tudo com `textContent`; `download.php` força `attachment` para conteúdos HTML/SVG/JS e envia `X-Content-Type-Options: nosniff`.
+- Anti **CSRF**: token de 64 hex por sessão, obrigatório em toda escrita.
+- Senhas com `password_hash()` (bcrypt); `session_regenerate_id()` no login; cookie `HttpOnly` + `SameSite=Lax`.
+- `.git`, `*.json`, `*.log`, `*.md`, `*.db` bloqueados via `.htaccess` na raiz da aplicação.
+
+## 7. Instâncias e Dados
+
+| | `/troca` | `/alex` |
 |---|---|---|
-| Upload | `POST` com campo `file` | Salva o arquivo em `uploads/`; responde "Upload feito!" ou "Erro no upload" |
-| Listar | `GET ?action=list` | Retorna o HTML dos cards de arquivos |
-| Excluir | `GET ?delete=<nome>` | Remove o arquivo via `unlink()` |
-| Renomear | `GET ?rename=<antigo>&newname=<novo>` | Renomeia via `rename()` |
+| Usuários | `admin` | `admin`, `admin2`, `user`, `visualizar`, `download`, `upload`, `editor` (migrados da v1) |
+| Uploads preservados | ~202 MB (146 arquivos) | uploads da instância antiga mantidos |
+| Credenciais iniciais | `data/credenciais.txt` | `data/credenciais.txt` |
 
-Todos os nomes de arquivo passam por `basename()` para evitar path traversal.
+O app **linkbio** (`/alex/linkbio`) é um sistema separado e foi mantido intacto.
 
-## 5. Estrutura de Diretórios
+## 8. Operação
 
-```
-troca/
-├── index.php                        # ★ Versão em PRODUÇÃO (1.273 linhas)
-├── index2.php                       # Variante enxuta/alternativa
-├── index_antigo.php                 # Versão legada (mai/2025)
-├── index-ANTIGO-ULTIMO-QUE-USEI.php # Backup da última versão legada usada
-├── backup.json                      # Backup de código: variante com navegação por PASTAS (?path=)
-├── uploads/                         # Armazenamento dos arquivos (146 arquivos, ~202 MB)
-├── basico/                          # Variante básica (index.php, perfeito.php)
-├── completo/                        # Variante completa
-├── novo/                            # Variante estruturada: config.php + upload.php + logs/
-├── seguro/                          # Variante com LOGIN e permissões (usuarios.json)
-└── upgrade/                         # Variante de upgrade (index.php, index2.php)
-```
+- **Atualizar o código do `/alex`**: copiar os `.php`, `assets/app.js` e `.htaccess` de `/troca` (o git fica em `/troca`).
+- **Limpeza por retenção** (opcional, não agendada): `php cleanup.php 90` (simulação) → `php cleanup.php 90 --apagar`. Cron sugerido no cabeçalho do arquivo.
+- **Backups do código legado (v1)**: `/www/backups/troca-legado-20260710/` e `/www/backups/alex-legado-20260710/` (fora do webroot).
+- **Logs**: `logs/app.log` em cada instância.
 
-### Variantes do sistema
+## 9. Histórico de Versões
 
-- **`seguro/`** — versão com **autenticação por sessão**: login/senha armazenados em `usuarios.json` (padrão inicial `admin`/`admin`), com permissões granulares por usuário (upload, delete, rename, download, visualizar, admin).
-- **`novo/`** — versão mais estruturada, com arquivo de configuração central (`config.php`) que declara `APP_VERSION = 1.0.0`, e onde há **restrição de extensões** (jpg, png, gif, webp, pdf, zip, rar, txt, doc, docx), validação de MIME type, limite de 10 uploads por requisição, timeout de 5 min, configurações de CSRF (1h), rate limit (100 req/60s), cache e logging em `logs/app.log` e `logs/error.log`.
-- **`backup.json`** — guarda o código de uma variante com **navegação por subpastas** (parâmetro `?path=`), não presente na versão de produção.
-- **`basico/`, `completo/`, `upgrade/`** — iterações anteriores/alternativas da mesma aplicação.
+### 2.0.0 — 10/07/2026
+- Reescrita completa: API JSON + frontend separado, autenticação bcrypt com permissões, CSRF, whitelist de upload, bloqueio HTTP de `uploads/`/`data/`/`logs/`, subpastas, upload múltiplo, ordenação, compartilhamento com expiração, troca de senha, logs de auditoria, cleanup por retenção, git.
+- Corrigidas as vulnerabilidades da v1: RCE (upload de .php executável), XSS armazenado no nome de arquivo, delete/rename via GET sem CSRF, ausência de login, exposição direta de `uploads/`.
+- Segunda instância implantada em `/alex` com usuários migrados (senhas novas, fortes).
+- Versões antigas arquivadas fora do webroot.
 
-## 6. Fluxo de Funcionamento
-
-1. Ao carregar, o PHP garante que `uploads/` existe e tem permissão de escrita (cria com `0777` se necessário).
-2. O navegador renderiza a interface e o JavaScript chama `?action=list` para popular a lista.
-3. Uploads são feitos via `XMLHttpRequest` com evento `progress` para atualizar a barra em tempo real.
-4. Após cada operação (upload, exclusão, renomeação), a lista é recarregada via AJAX, sem refresh da página.
-
-## 7. Requisitos de Ambiente
-
-- **PHP ≥ 8.x** (produção atual: 8.3.6) com extensão `fileinfo` habilitada (para `mime_content_type`).
-- Servidor web (Nginx/Apache) com permissão de escrita em `uploads/`.
-- `upload_max_filesize` e `post_max_size` do PHP configurados para ≥ 1 GB para aproveitar o limite da aplicação.
-- Acesso à internet no cliente (Tailwind e confetti são carregados via CDN).
-
-## 8. Observações de Segurança (versão de produção)
-
-> A versão em produção (`index.php` da raiz) prioriza simplicidade. Pontos a considerar:
-
-- **Sem autenticação** — qualquer visitante pode enviar, renomear e excluir arquivos (a variante `seguro/` resolve isso).
-- **Sem restrição de tipo de arquivo** — inclusive `.php` pode ser enviado para `uploads/`; recomenda-se bloquear execução de PHP nesse diretório no servidor web.
-- Exclusão e renomeação via **GET sem token CSRF**.
-- Mitigação existente: `basename()` em todos os nomes de arquivo impede path traversal, e há limite de 1 GB por upload.
-- As proteções mais completas (CSRF, rate limit, whitelist de extensões/MIME, logs) já estão implementadas/configuradas na variante `novo/`.
+### 1.0.0 — até 10/07/2026
+- Sistema de arquivo único (`index.php`) sem autenticação, uploads de qualquer formato, exclusão via GET. Variantes experimentais em `basico/`, `completo/`, `novo/`, `seguro/`, `upgrade/` (hoje arquivadas).
 
 ---
 
-*Documento gerado automaticamente a partir da análise do código-fonte em 10/07/2026.*
+*Sempre que o sistema for alterado, atualize `APP_VERSION` em `config.php` e o histórico acima.*
