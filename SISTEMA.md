@@ -1,6 +1,6 @@
 # ALEQUIZAO-DRIVE — Gerenciador de Arquivos
 
-**Versão do sistema:** 2.0.0 (constante `APP_VERSION` em `config.php`)
+**Versão do sistema:** 2.0.2 (constante `APP_VERSION` em `config.php`)
 **Instâncias em produção:** `alequizao.com/troca` e `alequizao.com/alex` (mesmo código, dados independentes)
 **Documentação atualizada em:** 10/07/2026
 
@@ -103,6 +103,12 @@ O app **linkbio** (`/alex/linkbio`) é um sistema separado e foi mantido intacto
 - **Logs**: `logs/app.log` em cada instância.
 
 ## 9. Histórico de Versões
+
+### 2.0.2 — 10/07/2026
+- Senha do usuário `admin` definida como `admin` nas duas instâncias, a pedido do administrador. **Atenção:** credencial fraca em sistema exposto à internet; recomenda-se trocá-la (🔑) assim que possível.
+
+### 2.0.1 — 10/07/2026
+- `.htaccess` passa a bloquear também `*.db` e `*.sqlite` (protege o `bio.db` do linkbio em `/alex`).
 
 ### 2.0.0 — 10/07/2026
 - Reescrita completa: API JSON + frontend separado, autenticação bcrypt com permissões, CSRF, whitelist de upload, bloqueio HTTP de `uploads/`/`data/`/`logs/`, subpastas, upload múltiplo, ordenação, compartilhamento com expiração, troca de senha, logs de auditoria, cleanup por retenção, git.
