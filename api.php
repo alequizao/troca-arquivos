@@ -85,6 +85,32 @@ if ($action === 'list') {
     jsonResponse(['ok' => true, 'path' => $relClean, 'items' => $items, 'version' => APP_VERSION]);
 }
 
+if ($action === 'recent') {
+    requirePermission('visualizar');
+    $limit = 30;
+    $files = [];
+    $it = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator(UPLOAD_DIR, FilesystemIterator::SKIP_DOTS)
+    );
+    $rootLen = strlen(UPLOAD_DIR) + 1;
+    foreach ($it as $f) {
+        if (!$f->isFile() || basename($f->getPathname())[0] === '.') {
+            continue;
+        }
+        $files[] = [
+            'name' => $f->getFilename(),
+            'path' => str_replace('\\', '/', substr($f->getPathname(), $rootLen)),
+            'type' => 'file',
+            'size' => $f->getSize(),
+            'sizeHuman' => formatFileSize($f->getSize()),
+            'mtime' => $f->getMTime(),
+            'ext' => strtolower($f->getExtension()),
+        ];
+    }
+    usort($files, function ($a, $b) { return $b['mtime'] - $a['mtime']; });
+    jsonResponse(['ok' => true, 'items' => array_slice($files, 0, $limit), 'version' => APP_VERSION]);
+}
+
 if ($action === 'shares') {
     requirePermission('visualizar');
     $shares = readJsonFile(SHARES_FILE, []);

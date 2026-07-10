@@ -1,6 +1,6 @@
 # ALEQUIZAO-DRIVE — Gerenciador de Arquivos
 
-**Versão do sistema:** 2.0.2 (constante `APP_VERSION` em `config.php`)
+**Versão do sistema:** 2.1.0 (constante `APP_VERSION` em `config.php`)
 **Instâncias em produção:** `alequizao.com/troca` e `alequizao.com/alex` (mesmo código, dados independentes)
 **Documentação atualizada em:** 10/07/2026
 
@@ -103,6 +103,16 @@ O app **linkbio** (`/alex/linkbio`) é um sistema separado e foi mantido intacto
 - **Logs**: `logs/app.log` em cada instância.
 
 ## 9. Histórico de Versões
+
+### 2.1.0 — 10/07/2026
+- **Novo visual estilo Google Drive / app**, seguindo o padrão Designi Alequizao: sidebar fixa (250px) com botão "+ Novo", topo com busca em pílula, grade de cards com miniaturas e menu de três pontos, alternância grade/lista, fonte Inter, Font Awesome 6, cores em variáveis CSS, dark mode, FAB no mobile e widget de uploads no canto (estilo Drive).
+- **PWA instalável**: `manifest.webmanifest`, service worker (`sw.js`) com cache offline do shell, ícones de **pastinha** (192/512/maskable/apple-touch) gerados em `assets/icons/`. Instalável pelo "Adicionar à tela inicial" no celular.
+- **Visão "Recentes"** na sidebar: lista os últimos 30 uploads de todas as pastas (API `action=recent`), mostrando em qual pasta cada arquivo está.
+- **Tempo real**: a listagem se atualiza sozinha a cada 5s (pausa com aba oculta, refresh ao voltar, nunca por baixo de modal ou durante upload), com selo "● ao vivo".
+- Login em split-screen com mostrar/ocultar senha.
+
+### 2.0.3 — 10/07/2026
+- Login tolerante a maiúsculas e espaços acidentais no usuário/senha (teclado de celular); `autocapitalize=none` no campo de usuário.
 
 ### 2.0.2 — 10/07/2026
 - Senha do usuário `admin` definida como `admin` nas duas instâncias, a pedido do administrador. **Atenção:** credencial fraca em sistema exposto à internet; recomenda-se trocá-la (🔑) assim que possível.

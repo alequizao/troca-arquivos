@@ -1,6 +1,14 @@
 # ALEQUIZAO-DRIVE v2 — proteções
 Options -Indexes
 
+# PWA
+AddType application/manifest+json .webmanifest
+<IfModule mod_headers.c>
+    <Files "sw.js">
+        Header set Cache-Control "no-cache"
+    </Files>
+</IfModule>
+
 # Bloqueia acesso ao repositório git e arquivos sensíveis
 RedirectMatch 404 /\.git
 <FilesMatch "^(credenciais.*|.*\.(json|log|md|lock|db|sqlite))$">

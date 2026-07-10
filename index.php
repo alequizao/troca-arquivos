@@ -1,6 +1,6 @@
 <?php
 /**
- * ALEQUIZAO-DRIVE — interface (v2)
+ * ALEQUIZAO-DRIVE — interface v2.1 (padrão Designi Alequizao, estilo Drive/app + PWA)
  * Toda a lógica de dados fica em api.php; esta página é só o shell.
  */
 require_once __DIR__ . '/auth.php';
@@ -9,169 +9,202 @@ $logged = isLoggedIn();
 $user = currentUser();
 ?>
 <!DOCTYPE html>
-<html lang="pt-BR" class="scroll-smooth">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="description" content="<?php echo APP_NAME; ?> - Gerenciador de arquivos">
-    <meta name="theme-color" content="#2563eb">
+    <meta name="theme-color" content="#2563EB">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="<?php echo APP_NAME; ?>">
     <title><?php echo APP_NAME; ?></title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📁</text></svg>">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-    <script>
-        tailwind.config = { darkMode: 'class' };
-    </script>
-    <style>
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #f1f1f1; }
-        .dark ::-webkit-scrollbar-track { background: #374151; }
-        ::-webkit-scrollbar-thumb { background: #999; border-radius: 4px; }
-        .dark ::-webkit-scrollbar-thumb { background: #4b5563; }
-        .modal-backdrop { background: rgba(0,0,0,.6); }
-    </style>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/style.css?v=<?php echo APP_VERSION; ?>">
 </head>
-<body class="bg-gray-100 dark:bg-gray-900 min-h-screen flex flex-col text-gray-800 dark:text-gray-100 transition-colors">
-
-<header class="bg-gradient-to-r from-blue-600 to-blue-800 text-white shadow-md">
-    <div class="container mx-auto px-4 py-4 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-            <span class="text-2xl">📁</span>
-            <span class="text-xl md:text-2xl font-bold tracking-wide"><?php echo APP_NAME; ?></span>
-            <span class="text-xs bg-blue-900/50 rounded px-2 py-0.5 mt-1">v<?php echo APP_VERSION; ?></span>
-        </div>
-        <div class="flex items-center gap-2">
-            <button id="darkModeToggle" title="Modo escuro" class="p-2 rounded-full hover:bg-blue-700 transition-colors">🌙</button>
-            <?php if ($logged): ?>
-            <span class="hidden md:inline text-sm opacity-90" id="userLabel"></span>
-            <button id="passwdBtn" title="Trocar senha" class="p-2 rounded-full hover:bg-blue-700 transition-colors">🔑</button>
-            <button id="logoutBtn" title="Sair" class="p-2 rounded-full hover:bg-blue-700 transition-colors">🚪</button>
-            <?php endif; ?>
-        </div>
-    </div>
-</header>
-
-<main class="container mx-auto px-4 py-6 flex-grow w-full max-w-5xl">
-    <div id="message" class="hidden p-3 rounded-lg mb-4 text-sm shadow"></div>
+<body>
+<div id="flash" class="flash"></div>
 
 <?php if (!$logged): ?>
-    <!-- ============================== LOGIN ============================== -->
-    <div class="max-w-sm mx-auto mt-16 bg-white dark:bg-gray-800 rounded-xl shadow-lg p-8">
-        <div class="text-center text-5xl mb-3">🔐</div>
-        <h1 class="text-xl font-semibold text-center mb-6">Entrar no <?php echo APP_NAME; ?></h1>
-        <form id="loginForm" class="space-y-4">
-            <input type="text" id="loginUser" placeholder="Usuário" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required
-                   class="w-full p-3 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
-            <input type="password" id="loginPass" placeholder="Senha" autocomplete="current-password" required
-                   class="w-full p-3 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
-            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 rounded-lg transition-colors">Entrar</button>
+<!-- ============================== LOGIN (split-screen) ============================== -->
+<div class="login-wrap">
+    <div class="login-form-side">
+        <div class="login-box">
+            <div class="logo">
+                <img src="assets/icons/icon-192.png" alt="<?php echo APP_NAME; ?>">
+                <span><?php echo APP_NAME; ?></span>
+            </div>
+            <h1>Olá! 👋</h1>
+            <p class="sub">Entre com a sua conta para acessar seus arquivos.</p>
+            <form id="loginForm">
+                <label for="loginUser">Usuário</label>
+                <div class="campo">
+                    <input type="text" id="loginUser" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+                </div>
+                <label for="loginPass">Senha</label>
+                <div class="campo">
+                    <input type="password" id="loginPass" autocomplete="current-password" required>
+                    <button type="button" class="toggle-pass" id="togglePass" title="Mostrar senha"><i class="fa-solid fa-eye"></i></button>
+                </div>
+                <button type="submit" class="btn-entrar" id="btnEntrar">Entrar</button>
+            </form>
+        </div>
+    </div>
+    <div class="login-hero">
+        <img src="assets/icons/icon-512.png" alt="">
+        <h2><?php echo APP_NAME; ?></h2>
+        <p>Seus arquivos organizados, seguros e disponíveis em qualquer lugar.</p>
+    </div>
+</div>
+
+<?php else: ?>
+<!-- ============================== APP ============================== -->
+<div class="app">
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <img src="assets/icons/icon-192.png" alt="">
+            <span><?php echo APP_NAME; ?></span>
+        </div>
+        <button class="btn-novo" id="btnNovo"><i class="fa-solid fa-plus"></i> Novo</button>
+        <nav class="nav">
+            <button id="navDrive" class="ativo"><i class="fa-solid fa-hard-drive"></i> Meu Drive</button>
+            <button id="navRecentes"><i class="fa-solid fa-clock-rotate-left"></i> Recentes</button>
+        </nav>
+        <div class="rodape">
+            <button id="btnPasswd"><i class="fa-solid fa-key"></i> Trocar senha</button>
+            <button id="btnSair"><i class="fa-solid fa-right-from-bracket"></i> Sair</button>
+            <div style="margin-top:8px">Versão: <?php echo APP_VERSION; ?></div>
+        </div>
+    </aside>
+
+    <div class="principal">
+        <header class="topbar">
+            <button class="btn-menu" id="btnMenu"><i class="fa-solid fa-bars"></i></button>
+            <div class="busca">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="searchInput" placeholder="Buscar arquivos...">
+            </div>
+            <span class="ao-vivo" title="Atualização automática ativa"><span class="dot"></span><span class="txt">ao vivo</span></span>
+            <div class="acoes">
+                <button class="btn-icone" id="darkModeToggle" title="Modo escuro"><i class="fa-solid fa-moon"></i></button>
+                <button class="avatar" id="avatar" title=""><?php echo mb_strtoupper(mb_substr($user['nome'] ?: $user['username'], 0, 1)); ?></button>
+            </div>
+        </header>
+
+        <main class="conteudo">
+            <div class="ferramentas">
+                <nav class="breadcrumb" id="breadcrumb"></nav>
+                <select class="seletor" id="sortSelect" title="Ordenar">
+                    <option value="date-desc" selected>Mais recentes</option>
+                    <option value="date-asc">Mais antigos</option>
+                    <option value="name-asc">Nome A→Z</option>
+                    <option value="name-desc">Nome Z→A</option>
+                    <option value="size-desc">Maiores</option>
+                    <option value="size-asc">Menores</option>
+                </select>
+                <button class="pill" id="viewToggle" title="Alternar visualização"><i class="fa-solid fa-list"></i></button>
+            </div>
+            <div class="ferramentas">
+                <div class="pills" id="filterBar">
+                    <button data-filter="all" class="pill ativo">Todos</button>
+                    <button data-filter="image" class="pill">Imagens</button>
+                    <button data-filter="document" class="pill">Docs</button>
+                    <button data-filter="archive" class="pill">Zip</button>
+                    <button data-filter="media" class="pill">Mídia</button>
+                </div>
+            </div>
+
+            <div id="fileArea" class="grade"></div>
+            <div id="emptyState" class="vazio" style="display:none">
+                <i class="fa-regular fa-folder-open"></i>
+                <p>Nenhum arquivo aqui</p>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- menu Novo -->
+<div class="menu-novo" id="menuNovo">
+    <button id="menuUpload"><i class="fa-solid fa-arrow-up-from-bracket"></i> Enviar arquivos</button>
+    <button id="menuPasta"><i class="fa-solid fa-folder-plus"></i> Nova pasta</button>
+</div>
+
+<button class="fab" id="fab"><i class="fa-solid fa-plus"></i></button>
+<input type="file" id="fileInput" multiple style="display:none">
+
+<!-- overlay de arrastar -->
+<div class="solta-overlay" id="soltaOverlay"><div class="aviso"><i class="fa-solid fa-cloud-arrow-up"></i> Solte os arquivos para enviar</div></div>
+
+<!-- widget de uploads -->
+<div class="widget-uploads" id="widgetUploads">
+    <div class="cab"><span id="widgetTitulo">Enviando...</span><button id="widgetFechar"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="itens" id="widgetItens"></div>
+</div>
+
+<!-- modal preview -->
+<div class="modal" id="previewModal">
+    <div class="caixa grande">
+        <div class="preview-cab">
+            <span class="titulo" id="previewTitle"></span>
+            <div>
+                <span id="imgControls" style="display:none">
+                    <button class="btn-icone" id="zoomOut" title="Reduzir"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+                    <button class="btn-icone" id="zoomIn" title="Ampliar"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                    <button class="btn-icone" id="rotateBtn" title="Girar"><i class="fa-solid fa-rotate-right"></i></button>
+                </span>
+                <button class="btn-icone" id="closePreview" title="Fechar"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+        </div>
+        <div class="preview-corpo" id="previewBody"></div>
+    </div>
+</div>
+
+<!-- modal compartilhar -->
+<div class="modal" id="shareModal">
+    <div class="caixa">
+        <h3><i class="fa-solid fa-link" style="color:var(--cor-primaria)"></i> Compartilhar arquivo</h3>
+        <p class="subtitulo" id="shareFileName"></p>
+        <div id="shareStep1">
+            <div class="duracoes">
+                <button data-dur="1h" class="pill">1 hora</button>
+                <button data-dur="24h" class="pill ativo">24 horas</button>
+                <button data-dur="7d" class="pill">7 dias</button>
+                <button data-dur="30d" class="pill">30 dias</button>
+            </div>
+            <div class="botoes"><button class="btn btn-primario" id="shareCreate">Gerar link</button></div>
+        </div>
+        <div id="shareStep2" style="display:none">
+            <input type="text" id="shareUrl" readonly>
+            <p class="subtitulo" id="shareExpiry"></p>
+            <div class="botoes"><button class="btn btn-primario" id="shareCopy"><i class="fa-solid fa-copy"></i> Copiar link</button></div>
+        </div>
+        <div class="botoes"><button class="btn btn-claro" id="shareClose" style="flex:1">Fechar</button></div>
+    </div>
+</div>
+
+<!-- modal trocar senha -->
+<div class="modal" id="passwdModal">
+    <div class="caixa">
+        <h3><i class="fa-solid fa-key" style="color:var(--cor-primaria)"></i> Trocar minha senha</h3>
+        <p class="subtitulo">Mínimo de 8 caracteres.</p>
+        <form id="passwdForm">
+            <input type="password" id="passwdCurrent" placeholder="Senha atual" required>
+            <input type="password" id="passwdNew" placeholder="Nova senha" minlength="8" required>
+            <div class="botoes">
+                <button type="submit" class="btn btn-escuro">Salvar</button>
+                <button type="button" class="btn btn-claro" id="passwdClose">Cancelar</button>
+            </div>
         </form>
     </div>
-<?php else: ?>
-    <!-- ========================== GERENCIADOR ============================ -->
-    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-md mb-6">
-        <div id="dropArea" class="border-2 border-dashed border-blue-300 dark:border-blue-700 rounded-lg p-8 text-center transition-colors hover:border-blue-500 cursor-pointer">
-            <div class="text-4xl mb-2">☁️</div>
-            <p class="text-gray-600 dark:text-gray-300">Arraste e solte arquivos aqui (vários de uma vez) ou</p>
-            <input type="file" id="fileInput" class="hidden" multiple>
-            <button id="chooseBtn" class="mt-3 bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition-colors">Escolher Arquivos</button>
-            <p class="text-xs text-gray-400 mt-2">Até 1 GB por arquivo · 20 arquivos por envio</p>
-        </div>
-        <div id="uploadQueue" class="mt-4 space-y-2"></div>
-    </div>
-
-    <!-- Barra de ferramentas -->
-    <div class="flex flex-wrap items-center gap-2 mb-4">
-        <nav id="breadcrumb" class="flex-grow flex items-center flex-wrap gap-1 text-sm bg-white dark:bg-gray-800 rounded-lg shadow px-3 py-2"></nav>
-        <button id="newFolderBtn" class="bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 shadow rounded-lg px-3 py-2 text-sm">📂 Nova pasta</button>
-        <select id="sortSelect" class="bg-white dark:bg-gray-800 shadow rounded-lg px-3 py-2 text-sm border-0">
-            <option value="name-asc">Nome A→Z</option>
-            <option value="name-desc">Nome Z→A</option>
-            <option value="date-desc" selected>Mais recentes</option>
-            <option value="date-asc">Mais antigos</option>
-            <option value="size-desc">Maiores</option>
-            <option value="size-asc">Menores</option>
-        </select>
-    </div>
-
-    <div class="flex flex-wrap items-center gap-2 mb-4">
-        <input type="text" id="searchInput" placeholder="🔎 Buscar nesta pasta..."
-               class="flex-grow p-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
-        <div id="filterBar" class="flex gap-1 text-sm">
-            <button data-filter="all" class="filter-btn bg-blue-600 text-white rounded-lg px-3 py-2">Todos</button>
-            <button data-filter="image" class="filter-btn bg-white dark:bg-gray-800 shadow rounded-lg px-3 py-2">Imagens</button>
-            <button data-filter="document" class="filter-btn bg-white dark:bg-gray-800 shadow rounded-lg px-3 py-2">Docs</button>
-            <button data-filter="archive" class="filter-btn bg-white dark:bg-gray-800 shadow rounded-lg px-3 py-2">Zip</button>
-            <button data-filter="media" class="filter-btn bg-white dark:bg-gray-800 shadow rounded-lg px-3 py-2">Mídia</button>
-        </div>
-    </div>
-
-    <div id="fileList" class="space-y-2"></div>
-    <div id="emptyState" class="hidden text-center py-12 text-gray-400">
-        <div class="text-5xl mb-3">🗂️</div>
-        <p class="text-lg">Nenhum arquivo nesta pasta</p>
-    </div>
-
-    <!-- Modal de preview -->
-    <div id="previewModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
-        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col">
-            <div class="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-gray-700">
-                <span id="previewTitle" class="font-medium truncate"></span>
-                <div class="flex items-center gap-1">
-                    <span id="imgControls" class="hidden">
-                        <button id="zoomOut" class="px-2 py-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded">➖</button>
-                        <button id="zoomIn" class="px-2 py-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded">➕</button>
-                        <button id="rotateBtn" class="px-2 py-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded">🔄</button>
-                    </span>
-                    <button id="closePreview" class="px-3 py-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded text-xl">✕</button>
-                </div>
-            </div>
-            <div id="previewBody" class="overflow-auto p-4 flex-grow flex items-center justify-center min-h-[300px]"></div>
-        </div>
-    </div>
-
-    <!-- Modal de compartilhamento -->
-    <div id="shareModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
-        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-md w-full p-6">
-            <h3 class="font-semibold mb-1">🔗 Compartilhar arquivo</h3>
-            <p id="shareFileName" class="text-sm text-gray-500 dark:text-gray-400 truncate mb-4"></p>
-            <div id="shareStep1">
-                <label class="text-sm">O link expira em:</label>
-                <div class="grid grid-cols-4 gap-2 mt-2 mb-4">
-                    <button data-dur="1h" class="dur-btn bg-gray-100 dark:bg-gray-700 rounded-lg py-2 text-sm hover:bg-blue-100">1 hora</button>
-                    <button data-dur="24h" class="dur-btn bg-blue-600 text-white rounded-lg py-2 text-sm">24 horas</button>
-                    <button data-dur="7d" class="dur-btn bg-gray-100 dark:bg-gray-700 rounded-lg py-2 text-sm hover:bg-blue-100">7 dias</button>
-                    <button data-dur="30d" class="dur-btn bg-gray-100 dark:bg-gray-700 rounded-lg py-2 text-sm hover:bg-blue-100">30 dias</button>
-                </div>
-                <button id="shareCreate" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg">Gerar link</button>
-            </div>
-            <div id="shareStep2" class="hidden">
-                <input type="text" id="shareUrl" readonly class="w-full p-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 text-sm mb-2">
-                <p id="shareExpiry" class="text-xs text-gray-500 mb-3"></p>
-                <button id="shareCopy" class="w-full bg-green-600 hover:bg-green-700 text-white py-2 rounded-lg">📋 Copiar link</button>
-            </div>
-            <button id="shareClose" class="w-full mt-2 text-sm text-gray-500 hover:text-gray-700 py-1">Fechar</button>
-        </div>
-    </div>
-
-    <!-- Modal de troca de senha -->
-    <div id="passwdModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
-        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-sm w-full p-6">
-            <h3 class="font-semibold mb-4">🔑 Trocar minha senha</h3>
-            <form id="passwdForm" class="space-y-3">
-                <input type="password" id="passwdCurrent" placeholder="Senha atual" required class="w-full p-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700">
-                <input type="password" id="passwdNew" placeholder="Nova senha (mín. 8 caracteres)" minlength="8" required class="w-full p-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700">
-                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg">Salvar</button>
-            </form>
-            <button id="passwdClose" class="w-full mt-2 text-sm text-gray-500 hover:text-gray-700 py-1">Cancelar</button>
-        </div>
-    </div>
+</div>
 <?php endif; ?>
-</main>
-
-<footer class="text-center text-xs text-gray-400 py-4">
-    <?php echo APP_NAME; ?> v<?php echo APP_VERSION; ?> · PHP <?php echo PHP_VERSION; ?>
-</footer>
 
 <script>
 window.DRIVE = {
