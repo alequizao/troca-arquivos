@@ -1,6 +1,6 @@
 # ALEQUIZAO-DRIVE — Gerenciador de Arquivos
 
-**Versão do sistema:** 2.2.0 (constante `APP_VERSION` em `config.php`)
+**Versão do sistema:** 2.2.1 (constante `APP_VERSION` em `config.php`)
 **Instâncias em produção:** `alequizao.com/troca` e `alequizao.com/alex` (mesmo código, dados independentes)
 **Documentação atualizada em:** 10/07/2026
 
@@ -103,6 +103,9 @@ O app **linkbio** (`/alex/linkbio`) é um sistema separado e foi mantido intacto
 - **Logs**: `logs/app.log` em cada instância.
 
 ## 9. Histórico de Versões
+
+### 2.2.1 — 10/07/2026
+- Correção dos ícones no mobile: Font Awesome passou a ser **hospedado localmente** (`assets/vendor/fa/`) em vez do CDN — os ícones carregam mesmo com dados móveis instáveis, bloqueadores de anúncio ou offline (fontes incluídas no precache do service worker).
 
 ### 2.2.0 — 10/07/2026
 - **Versão mobile estilo app**: barra de navegação inferior fixa (Meu Drive · Recentes · botão central "+" · Buscar · Menu) com respeito à área segura do iPhone (`safe-area-inset`); ações do arquivo e menu geral em **bottom sheets** (painel que sobe de baixo, como no app do Drive); **puxar para atualizar**; **"Tirar foto"** no menu Novo (abre a câmera e envia direto); lista como visualização padrão no celular; filtros e breadcrumb com rolagem horizontal; modais ancorados na base da tela; grade de 2 colunas.

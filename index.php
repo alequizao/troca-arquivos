@@ -25,7 +25,8 @@ $user = currentUser();
     <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+    <!-- Font Awesome hospedado localmente: ícones funcionam mesmo sem CDN/offline -->
+    <link href="assets/vendor/fa/css/all.min.css?v=<?php echo APP_VERSION; ?>" rel="stylesheet">
     <link rel="stylesheet" href="assets/style.css?v=<?php echo APP_VERSION; ?>">
 </head>
 <body>
