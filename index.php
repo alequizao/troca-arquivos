@@ -99,6 +99,7 @@ $user = currentUser();
         </header>
 
         <main class="conteudo">
+            <div class="puxar" id="puxarInfo"><i class="fa-solid fa-arrows-rotate"></i> Atualizando...</div>
             <div class="ferramentas">
                 <nav class="breadcrumb" id="breadcrumb"></nav>
                 <select class="seletor" id="sortSelect" title="Ordenar">
@@ -133,11 +134,45 @@ $user = currentUser();
 <!-- menu Novo -->
 <div class="menu-novo" id="menuNovo">
     <button id="menuUpload"><i class="fa-solid fa-arrow-up-from-bracket"></i> Enviar arquivos</button>
+    <button id="menuFoto"><i class="fa-solid fa-camera"></i> Tirar foto</button>
     <button id="menuPasta"><i class="fa-solid fa-folder-plus"></i> Nova pasta</button>
 </div>
 
 <button class="fab" id="fab"><i class="fa-solid fa-plus"></i></button>
 <input type="file" id="fileInput" multiple style="display:none">
+<input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none">
+
+<!-- barra inferior (mobile) -->
+<nav class="bottom-nav" id="bottomNav">
+    <button id="bnavDrive" class="ativo"><i class="fa-solid fa-hard-drive"></i> Meu Drive</button>
+    <button id="bnavRecentes"><i class="fa-solid fa-clock-rotate-left"></i> Recentes</button>
+    <button class="nav-fab" id="bnavNovo"><span><i class="fa-solid fa-plus"></i></span></button>
+    <button id="bnavBuscar"><i class="fa-solid fa-magnifying-glass"></i> Buscar</button>
+    <button id="bnavMenu"><i class="fa-solid fa-bars"></i> Menu</button>
+</nav>
+
+<!-- bottom sheet: ações do arquivo (mobile) -->
+<div class="sheet" id="actionSheet">
+    <div class="painel">
+        <div class="alca"></div>
+        <div class="cab-item">
+            <i class="fa-regular fa-file" id="sheetIcone"></i>
+            <div>
+                <div class="titulo" id="sheetTitulo"></div>
+                <div class="meta" id="sheetMeta"></div>
+            </div>
+        </div>
+        <div id="sheetAcoes"></div>
+    </div>
+</div>
+
+<!-- bottom sheet: menu geral (mobile) -->
+<div class="sheet" id="menuSheet">
+    <div class="painel">
+        <div class="alca"></div>
+        <div id="menuSheetAcoes"></div>
+    </div>
+</div>
 
 <!-- overlay de arrastar -->
 <div class="solta-overlay" id="soltaOverlay"><div class="aviso"><i class="fa-solid fa-cloud-arrow-up"></i> Solte os arquivos para enviar</div></div>

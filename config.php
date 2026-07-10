@@ -4,7 +4,7 @@
  */
 
 define('APP_NAME', 'ALEQUIZAO-DRIVE');
-define('APP_VERSION', '2.1.1');
+define('APP_VERSION', '2.2.0');
 
 date_default_timezone_set('America/Maceio');
 

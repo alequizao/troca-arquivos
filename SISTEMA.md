@@ -1,6 +1,6 @@
 # ALEQUIZAO-DRIVE — Gerenciador de Arquivos
 
-**Versão do sistema:** 2.1.1 (constante `APP_VERSION` em `config.php`)
+**Versão do sistema:** 2.2.0 (constante `APP_VERSION` em `config.php`)
 **Instâncias em produção:** `alequizao.com/troca` e `alequizao.com/alex` (mesmo código, dados independentes)
 **Documentação atualizada em:** 10/07/2026
 
@@ -103,6 +103,10 @@ O app **linkbio** (`/alex/linkbio`) é um sistema separado e foi mantido intacto
 - **Logs**: `logs/app.log` em cada instância.
 
 ## 9. Histórico de Versões
+
+### 2.2.0 — 10/07/2026
+- **Versão mobile estilo app**: barra de navegação inferior fixa (Meu Drive · Recentes · botão central "+" · Buscar · Menu) com respeito à área segura do iPhone (`safe-area-inset`); ações do arquivo e menu geral em **bottom sheets** (painel que sobe de baixo, como no app do Drive); **puxar para atualizar**; **"Tirar foto"** no menu Novo (abre a câmera e envia direto); lista como visualização padrão no celular; filtros e breadcrumb com rolagem horizontal; modais ancorados na base da tela; grade de 2 colunas.
+- Cache do service worker passa a acompanhar a versão do app (deve ser atualizado a cada release).
 
 ### 2.1.1 — 10/07/2026
 - Garantia de exibição dos arquivos antigos: JSON da listagem tolera nomes com encoding inválido (`JSON_INVALID_UTF8_SUBSTITUTE`). Validado com os 146 arquivos legados do `/troca` e 175 do `/alex`, incluindo nomes com acentos, espaços duplos e parênteses.
