@@ -23,8 +23,10 @@ function loadUsers() {
 }
 
 function findUser($username) {
+    // tolerante a maiúsculas e espaços acidentais (teclado de celular)
+    $needle = mb_strtolower(trim((string)$username));
     foreach (loadUsers() as $u) {
-        if (isset($u['username']) && hash_equals($u['username'], (string)$username)) {
+        if (isset($u['username']) && mb_strtolower($u['username']) === $needle) {
             return $u;
         }
     }
@@ -49,7 +51,13 @@ function attemptLogin($username, $password) {
     $_SESSION['login_attempts'][] = $now;
 
     $user = findUser($username);
-    if (!$user || empty($user['password_hash']) || !password_verify((string)$password, $user['password_hash'])) {
+    // aceita também senha com espaços acidentais nas pontas
+    $password = (string)$password;
+    $passOk = $user && !empty($user['password_hash']) && (
+        password_verify($password, $user['password_hash'])
+        || ($password !== trim($password) && password_verify(trim($password), $user['password_hash']))
+    );
+    if (!$passOk) {
         appLog("LOGIN falhou: $username");
         return null;
     }

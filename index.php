@@ -60,7 +60,7 @@ $user = currentUser();
         <div class="text-center text-5xl mb-3">🔐</div>
         <h1 class="text-xl font-semibold text-center mb-6">Entrar no <?php echo APP_NAME; ?></h1>
         <form id="loginForm" class="space-y-4">
-            <input type="text" id="loginUser" placeholder="Usuário" autocomplete="username" required
+            <input type="text" id="loginUser" placeholder="Usuário" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required
                    class="w-full p-3 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
             <input type="password" id="loginPass" placeholder="Senha" autocomplete="current-password" required
                    class="w-full p-3 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
