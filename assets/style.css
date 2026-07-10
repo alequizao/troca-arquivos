@@ -187,12 +187,15 @@ input, select { font-family: inherit; }
 .lista .cartao { display: flex; align-items: center; gap: 12px; padding: 10px 14px; margin-bottom: 8px; }
 .lista .cartao .thumb { height: 44px; width: 44px; min-width: 44px; border-radius: 8px; font-size: 1.3rem; }
 .lista .cartao .thumb img { border-radius: 8px; }
-.lista .cartao .info { flex: 1; padding: 0; min-width: 0; flex-direction: column; align-items: flex-start; gap: 2px; }
-.lista .cartao .info .nome { font-size: .92rem; width: 100%; }
+.lista .cartao .info { flex: 1; padding: 0; min-width: 0; flex-direction: row; align-items: center; gap: 8px; }
+.lista .cartao .info i.tipo { display: none; } /* a thumb já mostra o tipo */
+.lista .cartao .info .nome { font-size: .92rem; flex: 1; }
+.lista .cartao .info .meta { white-space: nowrap; }
 
 /* --- menu kebab */
 .btn-kebab { background: none; border: 0; color: var(--cor-texto-sec); padding: 8px 10px; border-radius: 50%; }
 .btn-kebab:hover { background: var(--cor-fundo); }
+.acao-rapida { display: none; } /* visível só na lista do mobile (media query) */
 .menu-ctx {
     position: absolute; right: 8px; top: 100%; margin-top: -8px; z-index: 20;
     background: var(--cor-card); border-radius: var(--raio); box-shadow: var(--sombra-hover);
@@ -394,6 +397,14 @@ input, select { font-family: inherit; }
     }
 
     .fab { display: none; }
+
+    /* botões por arquivo: maiores para toque e ações rápidas visíveis na lista */
+    .btn-kebab { padding: 11px 13px; font-size: 1.05rem; }
+    .lista .acao-rapida { display: inline-flex; align-items: center; justify-content: center; }
+    .lista .cartao .info { flex-wrap: wrap; gap: 0 6px; }
+    .lista .cartao .info .nome { flex-basis: 100%; }
+    .lista .cartao .info .meta { margin-right: auto; font-size: .72rem; }
+
     .widget-uploads { bottom: calc(76px + env(safe-area-inset-bottom)); right: 12px; }
     .flash { top: auto; bottom: calc(84px + env(safe-area-inset-bottom)); }
     .conteudo { padding: 12px; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }

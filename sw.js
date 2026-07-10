@@ -1,5 +1,5 @@
 /* ALEQUIZAO-DRIVE — service worker (PWA) */
-var CACHE = 'aleqdrive-v2.2.1'; // manter igual à APP_VERSION a cada release
+var CACHE = 'aleqdrive-v2.2.2'; // manter igual à APP_VERSION a cada release
 var PRECACHE = [
     './',
     'assets/style.css',

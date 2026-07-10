@@ -319,6 +319,23 @@
             var meta = el('span', 'meta', item.type === 'dir' ? formatDate(item.mtime) : (item.sizeHuman || ''));
             info.appendChild(meta);
 
+            // ações rápidas sempre visíveis no mobile (lista): visualizar e baixar
+            if (item.type !== 'dir') {
+                var ptR = previewTypeOf(item.ext);
+                if (ptR) {
+                    var bVer = el('button', 'btn-kebab acao-rapida');
+                    bVer.title = 'Visualizar';
+                    bVer.appendChild(icone('fa-regular fa-eye'));
+                    bVer.addEventListener('click', function (e) { e.stopPropagation(); openPreview(item, ptR); });
+                    info.appendChild(bVer);
+                }
+                var bBaixar = el('button', 'btn-kebab acao-rapida');
+                bBaixar.title = 'Baixar';
+                bBaixar.appendChild(icone('fa-solid fa-download'));
+                bBaixar.addEventListener('click', function (e) { e.stopPropagation(); window.location = fileUrl(item.path); });
+                info.appendChild(bBaixar);
+            }
+
             var kebab = el('button', 'btn-kebab');
             kebab.appendChild(icone('fa-solid fa-ellipsis-vertical'));
             var menu = el('div', 'menu-ctx');

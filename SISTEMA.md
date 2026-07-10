@@ -1,6 +1,6 @@
 # ALEQUIZAO-DRIVE — Gerenciador de Arquivos
 
-**Versão do sistema:** 2.2.1 (constante `APP_VERSION` em `config.php`)
+**Versão do sistema:** 2.2.2 (constante `APP_VERSION` em `config.php`)
 **Instâncias em produção:** `alequizao.com/troca` e `alequizao.com/alex` (mesmo código, dados independentes)
 **Documentação atualizada em:** 10/07/2026
 
@@ -103,6 +103,9 @@ O app **linkbio** (`/alex/linkbio`) é um sistema separado e foi mantido intacto
 - **Logs**: `logs/app.log` em cada instância.
 
 ## 9. Histórico de Versões
+
+### 2.2.2 — 10/07/2026
+- Botões por arquivo no mobile: **Visualizar e Baixar sempre visíveis** na lista (sem precisar abrir o menu de três pontinhos); alvos de toque maiores; layout da linha reorganizado (nome em cima, tamanho/data e botões embaixo).
 
 ### 2.2.1 — 10/07/2026
 - Correção dos ícones no mobile: Font Awesome passou a ser **hospedado localmente** (`assets/vendor/fa/`) em vez do CDN — os ícones carregam mesmo com dados móveis instáveis, bloqueadores de anúncio ou offline (fontes incluídas no precache do service worker).
