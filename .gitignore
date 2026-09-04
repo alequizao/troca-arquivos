@@ -5,3 +5,4 @@ data/*
 !data/.htaccess
 logs/*
 !logs/.htaccess
+*.bak*

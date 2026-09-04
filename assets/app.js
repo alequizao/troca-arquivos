@@ -109,6 +109,20 @@
         return 'download.php?f=' + encodeURIComponent(path) + (inline ? '&mode=inline' : '');
     }
 
+    /**
+     * Miniatura em cache no servidor. A grade nunca carrega o original:
+     * uma foto de 4 MB vira ~30 KB, o que é a diferença entre o site
+     * "pesado" e instantâneo — principalmente no celular.
+     */
+    function thumbUrl(path, lado) {
+        return 'thumb.php?f=' + encodeURIComponent(path) + '&s=' + lado;
+    }
+
+    function thumbSize() {
+        if (state.layout !== 'grade') return 200;                 // lista: ícone pequeno
+        return window.devicePixelRatio > 1.5 && !isMobile() ? 800 : 400;
+    }
+
     function modalAberto() {
         return document.querySelector('.modal.aberto, .sheet.aberto') !== null;
     }
@@ -223,6 +237,20 @@
         });
     }
 
+    /* desktop: o cartão tem overflow hidden, então o menu é levado para o body e fixado ao lado do botão */
+    function abrirMenuCtx(menu, ancora) {
+        var r = ancora.getBoundingClientRect();
+        menu.classList.add('aberto');
+        menu.classList.add('flutuante');
+        document.body.appendChild(menu);
+        var mw = menu.offsetWidth || 180, mh = menu.offsetHeight || 200;
+        var left = Math.min(r.right - mw, window.innerWidth - mw - 8);
+        var top = r.bottom + 4;
+        if (top + mh > window.innerHeight - 8) top = Math.max(8, r.top - mh - 4);
+        menu.style.left = Math.max(8, left) + 'px';
+        menu.style.top = top + 'px';
+    }
+
     function fecharMenusCtx() {
         Array.prototype.forEach.call(document.querySelectorAll('.menu-ctx.aberto, .sheet.aberto'), function (m) {
             m.classList.remove('aberto');
@@ -291,6 +319,7 @@
         $('viewToggle').replaceChildren(icone(state.layout === 'grade' ? 'fa-solid fa-list' : 'fa-solid fa-table-cells'));
         $('sortSelect').style.display = state.view === 'recent' ? 'none' : '';
 
+        var lado = thumbSize();
         items.forEach(function (item) {
             var card = el('div', 'cartao');
             var cat = categoryOf(item);
@@ -299,8 +328,9 @@
             var thumb = el('div', 'thumb');
             if (cat === 'image') {
                 var img = document.createElement('img');
-                img.src = fileUrl(item.path, true);
+                img.src = thumbUrl(item.path, lado);
                 img.loading = 'lazy';
+                img.decoding = 'async';
                 img.alt = '';
                 img.addEventListener('error', function () { img.replaceWith(icone(FA.image)); });
                 thumb.appendChild(img);
@@ -354,7 +384,7 @@
                 if (isMobile()) { fecharMenusCtx(); abrirSheetItem(item); return; }
                 var estava = menu.classList.contains('aberto');
                 fecharMenusCtx();
-                if (!estava) menu.classList.add('aberto');
+                if (!estava) abrirMenuCtx(menu, kebab);
             });
             info.appendChild(kebab);
             card.appendChild(info);
@@ -560,6 +590,8 @@
         $('menuFoto').addEventListener('click', function () { fecharMenusCtx(); $('cameraInput').click(); });
         $('menuPasta').addEventListener('click', function () { fecharMenusCtx(); createFolder(); });
         document.addEventListener('click', fecharMenusCtx);
+        window.addEventListener('resize', fecharMenusCtx);
+        window.addEventListener('scroll', fecharMenusCtx, true);
     }
 
     /* ------------------------------------- barra inferior + gestos (mobile) */
@@ -618,13 +650,30 @@
         var url = fileUrl(item.path, true);
         if (type === 'image') {
             var img = document.createElement('img');
-            img.src = url;
+            // abre na hora com a versão de 800px e troca pelo original só depois
+            // que ele terminar de baixar (sem tela branca esperando 4 MB)
+            img.src = thumbUrl(item.path, 800);
             img.id = 'previewImg';
             body.appendChild(img);
+            var cheia = new Image();
+            cheia.onload = function () { img.src = url; };
+            cheia.src = url;
         } else if (type === 'pdf') {
+            var wrap = document.createElement('div');
+            wrap.className = 'pdf-wrap';
             var frame = document.createElement('iframe');
-            frame.src = url;
-            body.appendChild(frame);
+            frame.src = url + '#view=FitH';
+            frame.setAttribute('title', item.name);
+            wrap.appendChild(frame);
+            // iOS/Safari mostra so a 1a pagina dentro de iframe: oferece abrir inteiro
+            var abrir = document.createElement('a');
+            abrir.className = 'pdf-abrir';
+            abrir.href = url;
+            abrir.target = '_blank';
+            abrir.rel = 'noopener';
+            abrir.textContent = 'Abrir PDF em nova aba';
+            wrap.appendChild(abrir);
+            body.appendChild(wrap);
         } else if (type === 'video') {
             var video = document.createElement('video');
             video.src = url;

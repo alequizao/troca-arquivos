@@ -24,7 +24,12 @@ $user = currentUser();
     <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
     <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Fonte não bloqueia o primeiro render (media=print + onload) e o CSS local
+         já traz a fallback do sistema, então a tela aparece antes do Google responder -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap"
+          rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
     <!-- Font Awesome hospedado localmente: ícones funcionam mesmo sem CDN/offline -->
     <link href="assets/vendor/fa/css/all.min.css?v=<?php echo APP_VERSION; ?>" rel="stylesheet">
     <link rel="stylesheet" href="assets/style.css?v=<?php echo APP_VERSION; ?>">

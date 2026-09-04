@@ -58,6 +58,24 @@ foreach ($iterator as $item) {
     }
 }
 
+// miniaturas órfãs: a chave do cache tem o mtime, então versões antigas de um
+// arquivo (e thumbs de arquivos já apagados) ficariam para sempre no disco
+if (is_dir(THUMB_DIR)) {
+    $thumbCutoff = time() - 30 * 86400;
+    $thumbsRemovidas = 0;
+    foreach (glob(THUMB_DIR . '/*.jpg') as $t) {
+        if (@fileatime($t) < $thumbCutoff || @filemtime($t) < $thumbCutoff) {
+            echo ($apply ? 'REMOVENDO thumb ' : '[simulação] removeria thumb ') . basename($t) . "\n";
+            if ($apply && @unlink($t)) {
+                $thumbsRemovidas++;
+            }
+        }
+    }
+    if ($thumbsRemovidas) {
+        echo "Miniaturas removidas: $thumbsRemovidas\n";
+    }
+}
+
 $summary = sprintf(
     "%s: %d arquivo(s), %s liberados (retenção %d dias)%s",
     $apply ? 'CLEANUP executado' : 'CLEANUP simulação',

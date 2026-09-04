@@ -1,6 +1,6 @@
 # ALEQUIZAO-DRIVE — Gerenciador de Arquivos
 
-**Versão do sistema:** 2.2.2 (constante `APP_VERSION` em `config.php`)
+**Versão do sistema:** 2.3.1 (constante `APP_VERSION` em `config.php`)
 **Instâncias em produção:** `alequizao.com/troca` e `alequizao.com/alex` (mesmo código, dados independentes)
 **Documentação atualizada em:** 10/07/2026
 
@@ -145,3 +145,8 @@ O app **linkbio** (`/alex/linkbio`) é um sistema separado e foi mantido intacto
 ---
 
 *Sempre que o sistema for alterado, atualize `APP_VERSION` em `config.php` e o histórico acima.*
+
+
+## Changelog
+
+- **2.3.1 (2026-09-04):** menu de três pontinhos dos arquivos não abria no desktop — o `.menu-ctx` ficava recortado pelo `overflow: hidden` + `content-visibility` do cartão. Agora `abrirMenuCtx()` move o menu para o `body` com `position: fixed` ao lado do botão (classe `.flutuante`), com flip para cima perto do rodapé e fechamento ao rolar/redimensionar.

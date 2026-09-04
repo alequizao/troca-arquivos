@@ -4,7 +4,7 @@
  */
 
 define('APP_NAME', 'ALEQUIZAO-DRIVE');
-define('APP_VERSION', '2.2.2');
+define('APP_VERSION', '2.3.1');
 
 date_default_timezone_set('America/Maceio');
 
@@ -12,6 +12,7 @@ define('BASE_DIR', __DIR__);
 define('UPLOAD_DIR', BASE_DIR . '/uploads');
 define('DATA_DIR', BASE_DIR . '/data');
 define('LOG_DIR', BASE_DIR . '/logs');
+define('THUMB_DIR', DATA_DIR . '/thumbs');
 
 define('USERS_FILE', DATA_DIR . '/usuarios.json');
 define('SHARES_FILE', DATA_DIR . '/shares.json');

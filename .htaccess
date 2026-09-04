@@ -14,3 +14,10 @@ RedirectMatch 404 /\.git
 <FilesMatch "^(credenciais.*|.*\.(json|log|md|lock|db|sqlite))$">
     Require all denied
 </FilesMatch>
+
+# Desempenho: comprimir JPEG/PNG só gasta CPU e ainda faz o Apache reescrever
+# o ETag como W/"...-gzip", quebrando a revalidação 304 das miniaturas
+<IfModule mod_setenvif.c>
+    SetEnvIfNoCase Request_URI "thumb\.php" no-gzip dont-vary
+    SetEnvIfNoCase Request_URI "\.(jpe?g|png|gif|webp|mp4|webm|zip|rar|7z|pdf)$" no-gzip dont-vary
+</IfModule>
