@@ -1,3 +1,7 @@
+/*
+ * Troca de Arquivos · Desenvolvido por Alequizao <alequizao.dev@gmail.com>
+ * https://github.com/alequizao · © 2026 Alequizao. Todos os direitos reservados.
+ */
 /* ALEQUIZAO-DRIVE v2.1 — frontend (Designi Alequizao / estilo Drive / PWA)
  * Renderização 100% via DOM API (textContent) — nada de innerHTML com dados do usuário.
  * Tempo real: polling 5s com pausa em aba oculta e refresh no retorno.

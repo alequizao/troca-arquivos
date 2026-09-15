@@ -1,4 +1,8 @@
 <?php
+/*
+ * Troca de Arquivos · Desenvolvido por Alequizao <alequizao.dev@gmail.com>
+ * https://github.com/alequizao · © 2026 Alequizao. Todos os direitos reservados.
+ */
 /**
  * ALEQUIZAO-DRIVE — pré-gera as miniaturas (somente CLI).
  * Uso: /www/server/php/74/bin/php warm_thumbs.php [200|400|800 ...]

@@ -1,3 +1,7 @@
+/*
+ * Troca de Arquivos · Desenvolvido por Alequizao <alequizao.dev@gmail.com>
+ * https://github.com/alequizao · © 2026 Alequizao. Todos os direitos reservados.
+ */
 /* ALEQUIZAO-DRIVE — service worker (PWA) */
 var CACHE = 'aleqdrive-v2.2.2'; // manter igual à APP_VERSION a cada release
 var PRECACHE = [

@@ -1,4 +1,8 @@
 <?php
+/*
+ * Troca de Arquivos · Desenvolvido por Alequizao <alequizao.dev@gmail.com>
+ * https://github.com/alequizao · © 2026 Alequizao. Todos os direitos reservados.
+ */
 /**
  * ALEQUIZAO-DRIVE — interface v2.1 (padrão Designi Alequizao, estilo Drive/app + PWA)
  * Toda a lógica de dados fica em api.php; esta página é só o shell.
